@@ -2,8 +2,11 @@ import { Model, DataTypes } from "sequelize";
 import bcrypt from "bcryptjs";
 import sequelize from "../config/database.js";
 
-class User extends Model {}
-
+class User extends Model {
+  async checkPassword(password) {
+    return bcrypt.compare(password, this.password);   // check le password du user compare le avec le password hache dans le db
+  }
+}
 User.init(
   {
     id: {
@@ -31,7 +34,17 @@ User.init(
       defaultValue: "user",
     },
   },
-  { sequelize }
+    {
+    sequelize,
+    defaultScope: {
+      attributes: { exclude: ["password"] },
+    },
+    scopes: {
+      withPassword: {
+        attributes: { exclude: [] },
+      },
+    },
+  }
 );
 
 async function hashPassword(user) {

@@ -1,3 +1,8 @@
 import User from "./user.js";
+import Categorie from "./categorie.js";
+import Materiel from "./materiel.js";
 
-export { User };
+Categorie.hasMany(Materiel);
+Materiel.belongsTo(Categorie);
+
+export { User, Categorie, Materiel };

@@ -1,4 +1,7 @@
-import { Routes, Route, Link } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
+import Navbar from "./components/Navbar.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import AdminRoute from "./components/AdminRoute.jsx";
 import Accueil from "./views/Accueil.jsx";
 import Login from "./views/Login.jsx";
 import Register from "./views/Register.jsx";
@@ -9,22 +12,24 @@ import Admin from "./views/Admin.jsx";
 export default function App() {
   return (
     <div>
-      <nav>
-        <Link to="/">Accueil</Link> |{" "}
-        <Link to="/catalogue">Catalogue</Link> |{" "}
-        <Link to="/mes-reservations">Mes réservations</Link> |{" "}
-        <Link to="/admin">Admin</Link> |{" "}
-        <Link to="/login">Connexion</Link> |{" "}
-        <Link to="/register">Inscription</Link>
-      </nav>
+      <Navbar />
 
       <Routes>
+        {/* Pages publiques */}
         <Route path="/" element={<Accueil />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/catalogue" element={<Catalogue />} />
-        <Route path="/mes-reservations" element={<MesReservations />} />
-        <Route path="/admin" element={<Admin />} />
+
+        {/* Utilisateurs connectés */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/mes-reservations" element={<MesReservations />} />
+
+          {/* Admins seulement */}
+          <Route element={<AdminRoute />}>
+            <Route path="/admin/*" element={<Admin />} />
+          </Route>
+        </Route>
       </Routes>
     </div>
   );

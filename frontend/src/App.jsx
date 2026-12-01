@@ -8,6 +8,7 @@ import Register from "./views/Register.jsx";
 import Catalogue from "./views/Catalogue.jsx";
 import MesReservations from "./views/MesReservations.jsx";
 import Admin from "./views/Admin.jsx";
+import AdminUsers from "./views/AdminUsers.jsx";
 
 export default function App() {
   return (
@@ -27,8 +28,11 @@ export default function App() {
 
           {/* Admins seulement */}
           <Route element={<AdminRoute />}>
+            <Route path="/admin/utilisateurs" element={<AdminUsers />} />
             <Route path="/admin/*" element={<Admin />} />
           </Route>
+
+          
         </Route>
       </Routes>
     </div>

@@ -13,7 +13,7 @@ export async function apiFetch(path, options = {}) {
   }
 
   const response = await fetch(API_URL + path, { ...options, headers });
-  const data = await response.json();
+  const data = response.status === 204 ? null : await response.json();
 
   if (!response.ok) {
     throw new Error(data.message || "Erreur");

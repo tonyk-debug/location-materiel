@@ -14,6 +14,10 @@ Categorie.init(
       type: DataTypes.STRING,
       allowNull: false,
       unique: true,
+      validate: {
+        notNull: { msg: "Le nom est obligatoire" },
+        notEmpty: { msg: "Le nom est obligatoire" },
+      },
     },
     description: {
       type: DataTypes.TEXT,

@@ -1,0 +1,154 @@
+@api = http://localhost:3000/api
+
+# l'id de Jardin change a chaque seed : le recopier depuis le CGET categories
+@jardinId = colle-ici-l-id-de-jardin
+
+### Login admin
+# @name loginAdmin
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@test.com", "password": "admin123" }
+
+### Login user (Alice)
+# @name loginUser
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "alice@test.com", "password": "user123" }
+
+###
+@adminToken = {{loginAdmin.response.body.token}}
+@userToken = {{loginUser.response.body.token}}
+
+############ CATEGORIES ############
+
+### CGET categories (public) -> 200
+GET {{api}}/categories
+
+### POST categorie (admin) -> 201
+# @name createCategorie
+POST {{api}}/categories
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "nom": "Test {{$timestamp}}", "description": "categorie de test" }
+
+###
+@categorieId = {{createCategorie.response.body.id}}
+
+### POST doublon -> 409
+POST {{api}}/categories
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "nom": "Jardin" }
+
+### POST nom vide -> 422
+POST {{api}}/categories
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "nom": "   " }
+
+### POST sans body -> 422
+POST {{api}}/categories
+Authorization: Bearer {{adminToken}}
+
+### POST champs en trop ignores -> 201, id genere par la base
+POST {{api}}/categories
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "nom": "Photo {{$timestamp}}", "id": "11111111-1111-1111-1111-111111111111", "createdAt": "2000-01-01" }
+
+### POST sans token -> 401
+POST {{api}}/categories
+Content-Type: application/json
+
+{ "nom": "Pirate" }
+
+### POST token user -> 403
+POST {{api}}/categories
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{ "nom": "Pirate" }
+
+### PUT categorie (admin) -> 200
+PUT {{api}}/categories/{{categorieId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "nom": "Test modifie {{$timestamp}}", "description": "nouvelle description" }
+
+### PUT nom deja pris -> 409
+PUT {{api}}/categories/{{categorieId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "nom": "Jardin" }
+
+### PUT nom vide -> 422
+PUT {{api}}/categories/{{categorieId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "nom": "" }
+
+### PUT sans nom -> 422
+PUT {{api}}/categories/{{categorieId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "description": "pas de nom" }
+
+### PUT id inexistant -> 404
+PUT {{api}}/categories/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "nom": "Fantome" }
+
+### PUT id mal forme -> 404
+PUT {{api}}/categories/abc
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "nom": "Fantome" }
+
+### PUT sans token -> 401
+PUT {{api}}/categories/{{categorieId}}
+Content-Type: application/json
+
+{ "nom": "Pirate" }
+
+### PUT token user -> 403
+PUT {{api}}/categories/{{categorieId}}
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{ "nom": "Pirate" }
+
+### DELETE categorie avec du materiel -> 409
+DELETE {{api}}/categories/{{jardinId}}
+Authorization: Bearer {{adminToken}}
+
+### DELETE sans token -> 401
+DELETE {{api}}/categories/{{categorieId}}
+
+### DELETE token user -> 403
+DELETE {{api}}/categories/{{categorieId}}
+Authorization: Bearer {{userToken}}
+
+### DELETE categorie vide -> 204
+DELETE {{api}}/categories/{{categorieId}}
+Authorization: Bearer {{adminToken}}
+
+### DELETE deja supprimee -> 404
+DELETE {{api}}/categories/{{categorieId}}
+Authorization: Bearer {{adminToken}}
+
+### DELETE id mal forme -> 404
+DELETE {{api}}/categories/abc
+Authorization: Bearer {{adminToken}}

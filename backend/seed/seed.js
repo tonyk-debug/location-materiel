@@ -20,17 +20,17 @@ const seed = async () => {
     console.log("Catégories créées");
 
     const materiels = await Materiel.bulkCreate([
-      { nom: "Perceuse visseuse", prixJour: 12, CategorieId: outillage.id },
-      { nom: "Scie circulaire", prixJour: 18, CategorieId: outillage.id },
-      { nom: "Ponceuse orbitale", prixJour: 10, CategorieId: outillage.id },
-      { nom: "Marteau-piqueur", prixJour: 35, CategorieId: outillage.id, disponible: false },
-      { nom: "Tondeuse thermique", prixJour: 25, CategorieId: jardin.id },
-      { nom: "Taille-haie électrique", prixJour: 15, CategorieId: jardin.id },
-      { nom: "Débroussailleuse", prixJour: 20, CategorieId: jardin.id },
-      { nom: "Tente de réception 3x6 m", prixJour: 60, CategorieId: evenementiel.id },
-      { nom: "Enceinte sono 500 W", prixJour: 40, CategorieId: evenementiel.id },
-      { nom: "Projecteur LED", prixJour: 8, CategorieId: evenementiel.id },
-    ]);
+      { nom: "Perceuse visseuse", reference: "OUT-001", prixJour: 12, CategorieId: outillage.id },
+      { nom: "Scie circulaire", reference: "OUT-002", prixJour: 18, CategorieId: outillage.id },
+      { nom: "Ponceuse orbitale", reference: "OUT-003", prixJour: 10, CategorieId: outillage.id },
+      { nom: "Marteau-piqueur", reference: "OUT-004", prixJour: 35, CategorieId: outillage.id, etat: "en_maintenance" },
+      { nom: "Tondeuse thermique", reference: "JAR-001", prixJour: 25, CategorieId: jardin.id },
+      { nom: "Taille-haie électrique", reference: "JAR-002", prixJour: 15, CategorieId: jardin.id },
+      { nom: "Débroussailleuse", reference: "JAR-003", prixJour: 20, CategorieId: jardin.id },
+      { nom: "Tente de réception 3x6 m", reference: "EVT-001", prixJour: 60, CategorieId: evenementiel.id },
+      { nom: "Enceinte sono 500 W", reference: "EVT-002", prixJour: 40, CategorieId: evenementiel.id },
+      { nom: "Projecteur LED", reference: "EVT-003", prixJour: 8, CategorieId: evenementiel.id, etat: "hors_service" },
+    ], { validate: true });
     console.log("Matériels créés");
 
     await Reservation.bulkCreate([

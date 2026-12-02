@@ -3,13 +3,13 @@ import { Categorie, Materiel } from "../models/index.js";
 import authenticate from "../middlewares/authenticate.js";
 import authorize from "../middlewares/authorize.js";
 import formatValidationErrors from "../utils/validationErrors.js";
+import isUuid from "../utils/uuid.js";
 
 const router = express.Router();
 
-const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 router.param("id", (req, res, next, id) => {
-  if (!UUID_REGEX.test(id)) {
+  if (!isUuid(id)) { 
     return res.status(404).json({ message: "Catégorie introuvable" });
   }
   next();

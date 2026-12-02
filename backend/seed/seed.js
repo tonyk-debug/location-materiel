@@ -1,5 +1,5 @@
 import sequelize from "../config/database.js";
-import { User, Categorie, Materiel, Reservation } from "../models/index.js";
+import { User, Categorie, Materiel, Reservation, Incident } from "../models/index.js";
 
 
 const seed = async () => {
@@ -33,7 +33,7 @@ const seed = async () => {
     ], { validate: true });
     console.log("Matériels créés");
 
-    await Reservation.bulkCreate([
+    const reservations = await Reservation.bulkCreate([
       { UserId: alice.id, MaterielId: materiels[0].id, dateDebut: "2026-12-05", dateFin: "2026-12-07", statut: "en_attente" },
       { UserId: alice.id, MaterielId: materiels[4].id, dateDebut: "2026-11-10", dateFin: "2026-11-12", statut: "terminee" },
       { UserId: bob.id, MaterielId: materiels[7].id, dateDebut: "2026-12-20", dateFin: "2026-12-21", statut: "validee" },
@@ -41,6 +41,12 @@ const seed = async () => {
       { UserId: bob.id, MaterielId: materiels[8].id, dateDebut: "2026-12-15", dateFin: "2026-12-16", statut: "annulee" },
     ], { validate: true });
     console.log("Réservations créées");
+    
+    await Incident.bulkCreate([
+      { UserId: alice.id, MaterielId: materiels[4].id, ReservationId: reservations[1].id, description: "Le moteur cale au démarrage", gravite: "majeure", statut: "ouvert" },
+      { UserId: bob.id, MaterielId: materiels[7].id, ReservationId: reservations[2].id, description: "Une sardine manquante", gravite: "mineure", statut: "resolu" },
+    ], { validate: true });
+    console.log("Incidents créés");
 
   } catch (err) {
     console.error("Erreur pendant le seed :", err.message);

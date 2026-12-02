@@ -19,6 +19,7 @@ Materiel.init(
       validate: {
         notNull: { msg: "Le nom est obligatoire" },
         notEmpty: { msg: "Le nom est obligatoire" },
+        len: { args: [0, 255], msg: "Le nom doit faire 255 caractères maximum" },
       },
     },
     description: {
@@ -31,7 +32,7 @@ Materiel.init(
       validate: {
         notNull: { msg: "La référence est obligatoire" },
         notEmpty: { msg: "La référence est obligatoire" },
-      },
+        len: { args: [0, 255], msg: "La référence doit faire 255 caractères maximum" },      },
     },
     prixJour: {
       type: DataTypes.DECIMAL(10, 2),
@@ -40,6 +41,7 @@ Materiel.init(
         notNull: { msg: "Le prix par jour est obligatoire" },
         isDecimal: { msg: "Le prix par jour doit être un nombre" },
         min: { args: [0], msg: "Le prix par jour doit être positif" },
+        max: { args: [99999999.99], msg: "Le prix par jour est trop élevé" },
       },
     },
     etat: {
@@ -47,6 +49,7 @@ Materiel.init(
       allowNull: false,
       defaultValue: "disponible",
       validate: {
+        notNull: { msg: "L'état est obligatoire" },
         isIn: { args: [ETATS], msg: "État invalide (disponible, en_maintenance ou hors_service)" },
       },
     },

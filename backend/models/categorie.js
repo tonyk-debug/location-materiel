@@ -17,6 +17,7 @@ Categorie.init(
       validate: {
         notNull: { msg: "Le nom est obligatoire" },
         notEmpty: { msg: "Le nom est obligatoire" },
+        len: { args: [0, 255], msg: "Le nom doit faire 255 caractères maximum" },
       },
     },
     description: {

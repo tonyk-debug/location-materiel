@@ -152,3 +152,131 @@ Authorization: Bearer {{adminToken}}
 ### DELETE id mal forme -> 404
 DELETE {{api}}/categories/abc
 Authorization: Bearer {{adminToken}}
+
+############ MATERIELS ############
+
+### CGET materiels (public) -> 200
+GET {{api}}/materiels
+
+### CGET pagination -> 3 elements, page 2
+GET {{api}}/materiels?limit=3&page=2
+
+### CGET recherche + tri prix decroissant
+GET {{api}}/materiels?search=se&sort=-prixJour
+
+### CGET filtre categorie Jardin
+GET {{api}}/materiels?categorie={{jardinId}}
+
+### CGET categorie mal formee -> 400
+GET {{api}}/materiels?categorie=abc
+
+### CGET injection SQL dans search -> 200, 0 resultat, rien de casse
+GET {{api}}/materiels?search=';DROP TABLE "Materiels";--
+
+### CGET limit plafonne a 50
+GET {{api}}/materiels?limit=999
+
+### Perceuse (a des reservations dans le seed)
+# @name perceuse
+GET {{api}}/materiels?search=Perceuse
+
+###
+@perceuseId = {{perceuse.response.body.$.data[0].id}}
+
+### GET materiel -> 200 avec sa categorie
+GET {{api}}/materiels/{{perceuseId}}
+
+### GET materiel id mal forme -> 404
+GET {{api}}/materiels/abc
+
+### POST materiel (admin) -> 201
+# @name createMateriel
+POST {{api}}/materiels
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "nom": "Souffleur", "description": "souffleur de feuilles", "reference": "TST-{{$timestamp}}", "prixJour": 12.5, "categorieId": "{{jardinId}}" }
+
+###
+@materielId = {{createMateriel.response.body.id}}
+
+### POST reference deja prise -> 409
+POST {{api}}/materiels
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "nom": "Doublon", "reference": "OUT-001", "prixJour": 5, "categorieId": "{{jardinId}}" }
+
+### POST plusieurs erreurs -> 422
+POST {{api}}/materiels
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "nom": "", "reference": "", "prixJour": -1, "etat": "casse", "categorieId": "{{jardinId}}" }
+
+### POST categorie inconnue -> 422
+POST {{api}}/materiels
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "nom": "X", "reference": "TST-X", "prixJour": 5, "categorieId": "00000000-0000-0000-0000-000000000000" }
+
+### POST sans token -> 401
+POST {{api}}/materiels
+Content-Type: application/json
+
+{ "nom": "Pirate" }
+
+### POST token user -> 403
+POST {{api}}/materiels
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{ "nom": "Pirate" }
+
+### PUT materiel (admin) -> 200
+PUT {{api}}/materiels/{{materielId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "nom": "Souffleur thermique", "reference": "TST-{{$timestamp}}", "prixJour": 15, "etat": "en_maintenance", "categorieId": "{{jardinId}}" }
+
+### PUT sans etat -> 422
+PUT {{api}}/materiels/{{materielId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "nom": "X", "reference": "TST-Y", "prixJour": 5, "categorieId": "{{jardinId}}" }
+
+### PUT id inconnu -> 404
+PUT {{api}}/materiels/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "nom": "X", "reference": "TST-Z", "prixJour": 5, "etat": "disponible", "categorieId": "{{jardinId}}" }
+
+### PUT token user -> 403
+PUT {{api}}/materiels/{{materielId}}
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{ "nom": "Pirate" }
+
+### DELETE materiel deja reserve -> 409
+DELETE {{api}}/materiels/{{perceuseId}}
+Authorization: Bearer {{adminToken}}
+
+### DELETE sans token -> 401
+DELETE {{api}}/materiels/{{materielId}}
+
+### DELETE token user -> 403
+DELETE {{api}}/materiels/{{materielId}}
+Authorization: Bearer {{userToken}}
+
+### DELETE materiel jamais reserve -> 204
+DELETE {{api}}/materiels/{{materielId}}
+Authorization: Bearer {{adminToken}}
+
+### DELETE deja supprime -> 404
+DELETE {{api}}/materiels/{{materielId}}
+Authorization: Bearer {{adminToken}}

@@ -6,6 +6,7 @@ import Accueil from "./views/Accueil.jsx";
 import Login from "./views/Login.jsx";
 import Register from "./views/Register.jsx";
 import Catalogue from "./views/Catalogue.jsx";
+import FicheMateriel from "./views/FicheMateriel.jsx";
 import MesReservations from "./views/MesReservations.jsx";
 import Admin from "./views/Admin.jsx";
 import AdminUsers from "./views/AdminUsers.jsx";
@@ -21,6 +22,7 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/catalogue" element={<Catalogue />} />
+        <Route path="/materiels/:id" element={<FicheMateriel />} />
 
         {/* Utilisateurs connectés */}
         <Route element={<ProtectedRoute />}>

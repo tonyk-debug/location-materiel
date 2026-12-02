@@ -280,3 +280,153 @@ Authorization: Bearer {{adminToken}}
 ### DELETE deja supprime -> 404
 DELETE {{api}}/materiels/{{materielId}}
 Authorization: Bearer {{adminToken}}
+
+############ INCIDENTS ############
+
+### Login Bob
+# @name loginBob
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "bob@test.com", "password": "user123" }
+
+###
+@bobToken = {{loginBob.response.body.token}}
+
+### Tondeuse (Alice a une reservation terminee dessus)
+# @name tondeuse
+GET {{api}}/materiels?search=Tondeuse
+
+###
+@tondeuseId = {{tondeuse.response.body.$.data[0].id}}
+
+### CGET incidents sans token -> 401
+GET {{api}}/incidents
+
+### CGET incidents Alice -> seulement les siens
+GET {{api}}/incidents
+Authorization: Bearer {{userToken}}
+
+### CGET incidents Bob -> seulement les siens
+GET {{api}}/incidents
+Authorization: Bearer {{bobToken}}
+
+### CGET incidents admin -> tous
+GET {{api}}/incidents
+Authorization: Bearer {{adminToken}}
+
+### CGET incidents admin filtre ouvert
+GET {{api}}/incidents?statut=ouvert
+Authorization: Bearer {{adminToken}}
+
+### CGET statut invalide -> 400
+GET {{api}}/incidents?statut=pirate
+Authorization: Bearer {{adminToken}}
+
+### POST incident Alice sur la Tondeuse -> 201, statut ouvert, userId du token
+# @name createIncident
+POST {{api}}/incidents
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{ "materielId": "{{tondeuseId}}", "description": "La lame est emoussee", "gravite": "mineure", "statut": "resolu", "userId": "11111111-1111-1111-1111-111111111111" }
+
+###
+@incidentId = {{createIncident.response.body.id}}
+
+### POST Alice sur la Perceuse (reservation en attente) -> 403
+POST {{api}}/incidents
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{ "materielId": "{{perceuseId}}", "description": "x", "gravite": "mineure" }
+
+### POST Bob sur la Tondeuse (pas reservee par lui) -> 403
+POST {{api}}/incidents
+Authorization: Bearer {{bobToken}}
+Content-Type: application/json
+
+{ "materielId": "{{tondeuseId}}", "description": "x", "gravite": "mineure" }
+
+### POST reservationId qui n'est pas a lui -> 422
+POST {{api}}/incidents
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{ "materielId": "{{tondeuseId}}", "reservationId": "00000000-0000-0000-0000-000000000000", "description": "x", "gravite": "mineure" }
+
+### POST sans description et gravite invalide -> 422
+POST {{api}}/incidents
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{ "materielId": "{{tondeuseId}}", "description": "", "gravite": "enorme" }
+
+### POST materiel inconnu -> 422
+POST {{api}}/incidents
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{ "materielId": "00000000-0000-0000-0000-000000000000", "description": "x", "gravite": "mineure" }
+
+### POST admin -> 403
+POST {{api}}/incidents
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "materielId": "{{tondeuseId}}", "description": "x", "gravite": "mineure" }
+
+### PATCH prendre en charge -> 200, en_cours
+PATCH {{api}}/incidents/{{incidentId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "statut": "en_cours" }
+
+### PATCH mettre en maintenance -> materiel en_maintenance
+PATCH {{api}}/incidents/{{incidentId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "maintenance": true }
+
+### PATCH resoudre -> materiel disponible seulement s'il n'a plus d'incident ouvert
+PATCH {{api}}/incidents/{{incidentId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "statut": "resolu" }
+
+### PATCH statut invalide -> 422
+PATCH {{api}}/incidents/{{incidentId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "statut": "pirate" }
+
+### PATCH body vide -> 422
+PATCH {{api}}/incidents/{{incidentId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{}
+
+### PATCH id inconnu -> 404
+PATCH {{api}}/incidents/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "statut": "resolu" }
+
+### PATCH sans token -> 401
+PATCH {{api}}/incidents/{{incidentId}}
+Content-Type: application/json
+
+{ "statut": "resolu" }
+
+### PATCH token user -> 403
+PATCH {{api}}/incidents/{{incidentId}}
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{ "statut": "resolu" }

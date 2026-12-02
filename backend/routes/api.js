@@ -3,6 +3,7 @@ import authRoutes from "./auth.js";
 import userRoutes from "./users.js";
 import categorieRoutes from "./categories.js";
 import materielRoutes from "./materiels.js";
+import incidentRoutes from "./incidents.js";
 
 const router = express.Router();
 
@@ -17,5 +18,7 @@ router.use("/users", userRoutes);
 router.use("/categories", categorieRoutes);
 
 router.use("/materiels", materielRoutes);
+
+router.use("/incidents", incidentRoutes);
 
 export default router;

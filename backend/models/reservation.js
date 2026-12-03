@@ -1,6 +1,8 @@
 import { Model, DataTypes } from "sequelize";
 import sequelize from "../config/database.js";
 
+export const STATUTS = ["en_attente", "validee", "refusee", "en_cours", "rendue", "annulee"];
+
 class Reservation extends Model {}
 
 Reservation.init(
@@ -13,22 +15,39 @@ Reservation.init(
     dateDebut: {
       type: DataTypes.DATEONLY,
       allowNull: false,
+      validate: {
+        notNull: { msg: "La date de début est obligatoire" },
+        isDate: { msg: "Date de début invalide" },
+      },
     },
     dateFin: {
       type: DataTypes.DATEONLY,
       allowNull: false,
+      validate: {
+        notNull: { msg: "La date de fin est obligatoire" },
+        isDate: { msg: "Date de fin invalide" },
+      },
     },
     statut: {
-      type: DataTypes.ENUM("en_attente", "validee", "refusee", "annulee", "terminee"),
+      type: DataTypes.ENUM(...STATUTS),
       allowNull: false,
       defaultValue: "en_attente",
+      validate: {
+        isIn: { args: [STATUTS], msg: "Statut invalide" },
+      },
+    },
+    dateRetour: {
+      type: DataTypes.DATEONLY,
+    },
+    commentaireRetour: {
+      type: DataTypes.TEXT,
     },
   },
   {
     sequelize,
     validate: {
       datesCoherentes() {
-        if (this.dateFin < this.dateDebut) {
+        if (this.dateDebut && this.dateFin && this.dateFin < this.dateDebut) {
           throw new Error("La date de fin doit être après la date de début");
         }
       },

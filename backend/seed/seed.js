@@ -35,10 +35,12 @@ const seed = async () => {
 
     const reservations = await Reservation.bulkCreate([
       { UserId: alice.id, MaterielId: materiels[0].id, dateDebut: "2026-12-05", dateFin: "2026-12-07", statut: "en_attente" },
-      { UserId: alice.id, MaterielId: materiels[4].id, dateDebut: "2026-11-10", dateFin: "2026-11-12", statut: "terminee" },
+      { UserId: alice.id, MaterielId: materiels[4].id, dateDebut: "2026-11-10", dateFin: "2026-11-12", statut: "rendue", dateRetour: "2026-11-12", commentaireRetour: "Rendue propre, moteur à vérifier" },
       { UserId: bob.id, MaterielId: materiels[7].id, dateDebut: "2026-12-20", dateFin: "2026-12-21", statut: "validee" },
       { UserId: bob.id, MaterielId: materiels[1].id, dateDebut: "2026-12-01", dateFin: "2026-12-03", statut: "refusee" },
       { UserId: bob.id, MaterielId: materiels[8].id, dateDebut: "2026-12-15", dateFin: "2026-12-16", statut: "annulee" },
+      { UserId: alice.id, MaterielId: materiels[2].id, dateDebut: "2026-11-25", dateFin: "2026-11-30", statut: "en_cours" },
+      { UserId: bob.id, MaterielId: materiels[5].id, dateDebut: "2026-12-02", dateFin: "2026-12-10", statut: "en_cours" },
     ], { validate: true });
     console.log("Réservations créées");
     

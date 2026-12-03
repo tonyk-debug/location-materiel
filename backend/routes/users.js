@@ -59,7 +59,7 @@ router.delete("/:id", async (req, res) => {
   }
 
   const enCours = await Reservation.count({
-    where: { UserId: user.id, statut: ["en_attente", "validee"] },
+      where: { UserId: user.id, statut: ["en_attente", "validee", "en_cours"] },
   });
   if (enCours > 0) {
     return res.status(409).json({

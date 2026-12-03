@@ -66,4 +66,16 @@ router.post("/", async (req, res) => {
   res.status(201).json(reservation);
 });
 
+// PATCH /api/reservations/:id/annuler   
+router.patch("/:id/annuler", async (req, res) => {
+  const reservation = await annulerReservation(req.user.id, req.params.id);
+  res.json(reservation);
+});
+
+// PATCH /api/reservations/:id/statut   body: {statut, dateRetour?, commentaireRetour?}   
+router.patch("/:id/statut", authorize("admin"), async (req, res) => {
+  const reservation = await changerStatut(req.params.id, req.body ?? {});
+  res.json(reservation);
+});
+
 export default router;

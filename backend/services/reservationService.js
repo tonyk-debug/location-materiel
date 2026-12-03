@@ -2,8 +2,17 @@ import { Op } from "sequelize";
 import sequelize from "../config/database.js";
 import { Materiel, Reservation } from "../models/index.js";
 import isUuid from "../utils/uuid.js";
+import { STATUTS } from "../models/reservation.js";
 
 export const STATUTS_ACTIFS = ["en_attente", "validee", "en_cours"];
+
+export const TRANSITIONS = {
+  en_attente: ["validee", "refusee"],
+  validee: ["en_cours"],
+  en_cours: ["rendue"],
+};
+
+const ANNULABLES = ["en_attente", "validee"];
 
 //error -> errorhandler
 function erreur(status, message) {
@@ -82,5 +91,64 @@ export async function creerReservation(userId, { materielId, dateDebut, dateFin 
       { UserId: userId, MaterielId: materielId, dateDebut, dateFin },
       { transaction: t }
     );
+  });
+}
+
+export async function annulerReservation(userId, reservationId) {
+  return sequelize.transaction(async (t) => {
+    const reservation = await Reservation.findByPk(reservationId, {
+      transaction: t,
+      lock: t.LOCK.UPDATE,
+    });
+    if (!reservation || reservation.UserId !== userId) {
+      throw erreur(404, "Réservation introuvable");
+    }
+    if (!ANNULABLES.includes(reservation.statut)) {
+      throw erreur(400, `Impossible d'annuler une réservation au statut "${reservation.statut}"`);
+    }
+    if (reservation.dateDebut <= aujourdhui()) {
+      throw erreur(400, "Trop tard pour annuler : la location a déjà commencé");
+    }
+
+    reservation.statut = "annulee";
+    await reservation.save({ transaction: t });
+    return reservation;
+  });
+}
+
+export async function changerStatut(reservationId, { statut, dateRetour, commentaireRetour }) {
+  if (!STATUTS.includes(statut)) {
+    throw erreur(400, "Statut invalide");
+  }
+
+  return sequelize.transaction(async (t) => {
+    const reservation = await Reservation.findByPk(reservationId, {
+      transaction: t,
+      lock: t.LOCK.UPDATE,
+    });
+    if (!reservation) {
+      throw erreur(404, "Réservation introuvable");
+    }
+
+    const autorises = TRANSITIONS[reservation.statut] ?? [];
+    if (!autorises.includes(statut)) {
+      throw erreur(400, `Transition interdite : ${reservation.statut} → ${statut}`);
+    }
+
+    if (statut === "rendue") {
+      const retour = dateRetour || aujourdhui();
+      if (validerPeriode(reservation.dateDebut, retour) || retour > aujourdhui()) {
+        throw erreur(400, "Date de retour invalide (entre le début de la location et aujourd'hui)");
+      }
+      reservation.dateRetour = retour;
+      reservation.commentaireRetour =
+        typeof commentaireRetour === "string" && commentaireRetour.trim() !== ""
+          ? commentaireRetour.trim()
+          : null;
+    }
+
+    reservation.statut = statut;
+    await reservation.save({ transaction: t });
+    return reservation;
   });
 }

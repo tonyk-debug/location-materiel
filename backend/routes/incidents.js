@@ -11,7 +11,7 @@ const router = express.Router();
 
 router.use(authenticate);
 
-const RESERVATIONS_OK = ["validee", "terminee"];
+const RESERVATIONS_OK = ["validee", "en_cours", "rendue"];
 
 
 router.param("id", (req, res, next, id) => {

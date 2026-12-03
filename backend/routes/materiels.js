@@ -5,6 +5,8 @@ import authenticate from "../middlewares/authenticate.js";
 import authorize from "../middlewares/authorize.js";
 import formatValidationErrors from "../utils/validationErrors.js";
 import isUuid from "../utils/uuid.js";
+import { validerPeriode, trouverChevauchements } from "../services/reservationService.js";
+
 
 const router = express.Router();
 const TRIS = ["nom", "reference", "prixJour", "etat", "createdAt"];
@@ -95,6 +97,28 @@ router.get("/:id", async (req, res) => {
     return res.status(404).json({ message: "Matériel introuvable" });
   }
   res.json(materiel);
+});
+
+router.get("/:id/disponibilite", async (req, res) => {
+  const { debut, fin } = req.query;
+
+  const erreurPeriode = validerPeriode(debut, fin);
+  if (erreurPeriode) {
+    return res.status(400).json({ message: erreurPeriode });
+  }
+
+  const materiel = await Materiel.findByPk(req.params.id);
+  if (!materiel) {
+    return res.status(404).json({ message: "Matériel introuvable" });
+  }
+
+  const conflits = await trouverChevauchements(materiel.id, debut, fin);
+
+  res.json({
+    disponible: materiel.etat === "disponible" && conflits.length === 0,
+    etat: materiel.etat,
+    periodesOccupees: conflits.map((r) => ({ debut: r.dateDebut, fin: r.dateFin })),
+  });
 });
 
 router.post("/", authenticate, authorize("admin"), async (req, res) => {

@@ -42,6 +42,13 @@ Reservation.init(
     commentaireRetour: {
       type: DataTypes.TEXT,
     },
+    enRetard: {
+      type: DataTypes.VIRTUAL,
+      get() {
+        const aujourdhui = new Date().toISOString().slice(0, 10);
+        return this.statut === "en_cours" && this.dateFin < aujourdhui;
+      },
+    },
   },
   {
     sequelize,

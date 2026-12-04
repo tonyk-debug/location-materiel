@@ -77,7 +77,7 @@ export default function Catalogue() {
 
       <DataTable
         columns={columns}
-        rows={materiels}
+        rows={error && materiels === undefined ? [] : materiels}
         total={total}
         page={page}
         itemsPerPage={LIMIT}

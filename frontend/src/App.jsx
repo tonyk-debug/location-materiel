@@ -8,6 +8,7 @@ import Register from "./views/Register.jsx";
 import Catalogue from "./views/Catalogue.jsx";
 import FicheMateriel from "./views/FicheMateriel.jsx";
 import MesReservations from "./views/MesReservations.jsx";
+import MesIncidents from "./views/MesIncidents.jsx";
 import Admin from "./views/Admin.jsx";
 import AdminUsers from "./views/AdminUsers.jsx";
 
@@ -27,6 +28,7 @@ export default function App() {
         {/* Utilisateurs connectés */}
         <Route element={<ProtectedRoute />}>
           <Route path="/mes-reservations" element={<MesReservations />} />
+          <Route path="/mes-incidents" element={<MesIncidents />} />
 
           {/* Admins seulement */}
           <Route element={<AdminRoute />}>

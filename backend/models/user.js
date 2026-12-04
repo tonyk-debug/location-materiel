@@ -6,6 +6,11 @@ class User extends Model {
   async checkPassword(password) {
     return bcrypt.compare(password, this.password);   // check le password du user compare le avec le password hache dans le db
   }
+  toJSON() {
+    const values = { ...this.get() };
+    delete values.password;
+    return values;
+  } 
 }
 User.init(
   {

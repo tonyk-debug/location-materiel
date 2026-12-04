@@ -3,7 +3,8 @@ import { Materiel, Reservation, User } from "../models/index.js";
 import { STATUTS } from "../models/reservation.js";
 import authenticate from "../middlewares/authenticate.js";
 import isUuid from "../utils/uuid.js";
-import { creerReservation } from "../services/reservationService.js";
+import authorize from "../middlewares/authorize.js";
+import { creerReservation, annulerReservation, changerStatut } from "../services/reservationService.js";
 
 const router = express.Router();
 

@@ -4,6 +4,7 @@ import { apiFetch } from "../api/client.js";
 import { useAuth } from "../context/useAuth.js";
 import { ETATS, formatPrix } from "../utils/materiel.js";
 import ReservationForm from "../components/ReservationForm.jsx";
+import IncidentForm from "../components/IncidentForm.jsx";
 
 export default function FicheMateriel() {
   const { id } = useParams();
@@ -64,9 +65,7 @@ export default function FicheMateriel() {
 
       <h2>Réservation</h2>
       {reservation}
-
-      {/* bouton signaler un incident (carte 8) */}
-      {user && <div id="incident"></div>}
+      {user?.role === "user" && <IncidentForm materielId={materiel.id} />}
     </div>
   );
 }

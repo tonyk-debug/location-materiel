@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { apiFetch } from "../api/client.js";
 import { useAuth } from "../context/useAuth.js";
 import { ETATS, formatPrix } from "../utils/materiel.js";
+import ReservationForm from "../components/ReservationForm.jsx";
 
 export default function FicheMateriel() {
   const { id } = useParams();
@@ -47,7 +48,7 @@ export default function FicheMateriel() {
       </p>
     );
   } else {
-    reservation = <div id="reservation"></div>;
+      reservation = <ReservationForm materielId={materiel.id} />;
   }
 
   return (

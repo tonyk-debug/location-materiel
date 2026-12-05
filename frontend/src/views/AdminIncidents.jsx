@@ -55,11 +55,11 @@ export default function AdminIncidents() {
       title: "Matériel",
       render: (i) => <Link to={`/materiels/${i.Materiel.id}`}>{i.Materiel.nom}</Link>,
     },
-    { key: "etatMateriel", title: "État du matériel", render: (i) => ETATS[i.Materiel.etat] },
+    { key: "etatMateriel", title: "État du matériel", render: (i) => <span className={`badge badge-${i.Materiel.etat}`}>{ETATS[i.Materiel.etat]}</span> },
     { key: "client", title: "Signalé par", render: (i) => i.User.nom },
-    { key: "gravite", title: "Gravité", sortable: true, render: (i) => GRAVITES[i.gravite] },
+    { key: "gravite", title: "Gravité", sortable: true, render: (i) => <span className={`badge badge-${i.gravite}`}>{GRAVITES[i.gravite]}</span> },
     { key: "description", title: "Description" },
-    { key: "statut", title: "Statut", sortable: true, render: (i) => STATUTS_INCIDENT[i.statut] },
+    { key: "statut", title: "Statut", sortable: true, render: (i) => <span className={`badge badge-${i.statut}`}>{STATUTS_INCIDENT[i.statut]}</span> },
   ];
 
   const actions = [

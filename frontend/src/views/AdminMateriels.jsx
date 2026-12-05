@@ -148,7 +148,7 @@ export default function AdminMateriels() {
     { key: "reference", title: "Référence", sortable: true },
     { key: "categorie", title: "Catégorie", render: (m) => m.Categorie?.nom },
     { key: "prixJour", title: "Prix / jour", sortable: true, render: (m) => formatPrix(m.prixJour) },
-    { key: "etat", title: "État", sortable: true, render: (m) => ETATS[m.etat] },
+    { key: "etat", title: "État", sortable: true, render: (m) => <span className={`badge badge-${m.etat}`}>{ETATS[m.etat]}</span> },
   ];
 
   const actions = [

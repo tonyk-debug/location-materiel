@@ -2,12 +2,19 @@ import express from "express";
 import { User, Reservation } from "../models/index.js";
 import authenticate from "../middlewares/authenticate.js";
 import authorize from "../middlewares/authorize.js";
+import isUuid from "../utils/uuid.js";
 
 const router = express.Router();
 
 router.use(authenticate, authorize("admin"));
 
-// GET /api/users?page=1&limit=10
+router.param("id", (req, res, next, id) => {
+  if (!isUuid(id)) {
+    return res.status(404).json({ message: "Utilisateur introuvable" });
+  }
+  next();
+});
+
 router.get("/", async (req, res) => {
   const page = Math.max(1, parseInt(req.query.page) || 1);
   const limit = Math.min(50, parseInt(req.query.limit) || 10);
@@ -26,7 +33,6 @@ router.get("/", async (req, res) => {
   });
 });
 
-// PATCH /api/users/:id/role   body : { "role": "admin" }
 router.patch("/:id/role", async (req, res) => {
   const { role } = req.body;
 
@@ -47,7 +53,6 @@ router.patch("/:id/role", async (req, res) => {
   res.json(user);
 });
 
-// DELETE /api/users/:id
 router.delete("/:id", async (req, res) => {
   if (req.params.id === req.user.id) {
     return res.status(403).json({ message: "Vous ne pouvez pas supprimer votre propre compte" });

@@ -54,18 +54,30 @@ export default function FicheMateriel() {
 
   return (
     <div>
-      <Link to="/catalogue">Retour au catalogue</Link>
+      <Link to="/catalogue" className="retour">
+        ← Retour au catalogue
+      </Link>
 
-      <h1>{materiel.nom}</h1>
-      <p>Référence : {materiel.reference}</p>
-      <p>Catégorie : {materiel.Categorie?.nom}</p>
-      <p>Prix : {formatPrix(materiel.prixJour)} / jour</p>
-      <p>État : {ETATS[materiel.etat]}</p>
-      {materiel.description && <p>{materiel.description}</p>}
+      <div className="fiche">
+        <section>
+          <p className="fiche-categorie">{materiel.Categorie?.nom}</p>
+          <h1>{materiel.nom}</h1>
+          <p className="fiche-prix">
+            {formatPrix(materiel.prixJour)} <small>/ jour</small>
+          </p>
+          <p>
+            <span className={`badge badge-${materiel.etat}`}>{ETATS[materiel.etat]}</span>
+          </p>
+          <p className="fiche-ref">Référence : {materiel.reference}</p>
+          {materiel.description && <p>{materiel.description}</p>}
+        </section>
 
-      <h2>Réservation</h2>
-      {reservation}
-      {user?.role === "user" && <IncidentForm materielId={materiel.id} />}
+        <section className="fiche-actions">
+          <h2>Réservation</h2>
+          {reservation}
+          {user?.role === "user" && <IncidentForm materielId={materiel.id} />}
+        </section>
+      </div>
     </div>
   );
 }
